@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>音乐坞 MusicDock · 本地音乐工作站</title>
+  <meta name="description" content="多音源音乐搜索与无损下载工作台，本地优先，无需登录。">
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <canvas id="ambient" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v10.5M7.8 10.8L12 15l4.2-4.2M5 19h14"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-queue" viewBox="0 0 24 24"><path d="M4 7h12M4 12h12M4 17h8M19 15v5M16.5 17.5h5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6.5 7l.8 12h9.4l.8-12M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.14.37.4.7.74.92.32.2.7.31 1.08.31H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51.77z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h8"/><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12h2l1.5-5 2 11 2-14 2 16 2-9 1.5 4 1.5-2h3"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-.6 4M20 5v6h-6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.4l-1.4-1.3C5.6 14.6 2.5 11.7 2.5 8.1A4.9 4.9 0 0 1 7.5 3.3c1.6 0 3.2.8 4.5 2.1 1.3-1.3 2.9-2.1 4.5-2.1a4.9 4.9 0 0 1 5 4.8c0 3.6-3.1 6.5-8.1 11z"/></symbol>
+    <symbol id="i-heart-fill" viewBox="0 0 24 24"><path d="M12 20.4l-1.4-1.3C5.6 14.6 2.5 11.7 2.5 8.1A4.9 4.9 0 0 1 7.5 3.3c1.6 0 3.2.8 4.5 2.1 1.3-1.3 2.9-2.1 4.5-2.1a4.9 4.9 0 0 1 5 4.8c0 3.6-3.1 6.5-8.1 11z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 6v12"/><path d="M18 6v12l-9.5-6z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M18 6v12"/><path d="M6 6v12l9.5-6z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-playqueue" viewBox="0 0 24 24"><path d="M4 6h13M4 11h13M4 16h7"/><path d="M15.5 15.2v6.3l5.2-3.15z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sequence" viewBox="0 0 24 24"><path d="M4 6h11M4 12h11M4 18h11"/><path d="M18.5 4.5v13M15.8 14.8l2.7 2.7 2.7-2.7"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 3.5l3.2 3.2L17 9.9"/><path d="M20.2 6.7H8a4 4 0 0 0-4 4v1"/><path d="M7 20.5l-3.2-3.2L7 14.1"/><path d="M3.8 17.3H16a4 4 0 0 0 4-4v-1"/></symbol>
+    <symbol id="i-repeat-one" viewBox="0 0 24 24"><path d="M17 3.5l3.2 3.2L17 9.9"/><path d="M20.2 6.7H8a4 4 0 0 0-4 4v1"/><path d="M7 20.5l-3.2-3.2L7 14.1"/><path d="M3.8 17.3H16a4 4 0 0 0 4-4v-1"/><path d="M11 9.5l1.6-1.2v7"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3.5 6h3.6c4.6 0 5.4 12 10 12h3.4"/><path d="M17.4 15.2l3.1 2.8-3.1 2.8"/><path d="M3.5 18h3.6c1.7 0 2.9-1.7 4-3.9"/><path d="M13.6 9.9c1-2.2 2.1-3.9 3.5-3.9h3.4"/><path d="M17.4 3.2l3.1 2.8-3.1 2.8"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M16.5 3.8a2.1 2.1 0 0 1 3 3L8 18.3l-4 1 1-4z"/></symbol>
+  </svg>
+
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="#search" data-view="search" aria-label="音乐坞首页">
+        <span class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </span>
+        <span class="brand-text">
+          <strong>音乐坞</strong>
+          <small>MUSICDOCK</small>
+        </span>
+      </a>
+
+      <nav class="tabs" aria-label="主导航">
+        <button class="tab is-active" data-view="search" type="button">搜索</button>
+        <button class="tab" data-view="favorites" type="button">我的收藏</button>
+        <button class="tab" data-view="playlists" type="button">播放列表</button>
+        <button class="tab" data-view="library" type="button">曲库</button>
+        <button class="tab" data-view="settings" type="button">设置</button>
+      </nav>
+
+      <div class="top-actions">
+        <button class="icon-btn queue-btn" id="queueBtn" type="button" aria-label="下载队列">
+          <svg><use href="#i-queue"/></svg>
+          <span class="queue-count" id="queueCount" hidden>0</span>
+        </button>
+        <button class="icon-btn" id="folderBtn" type="button" aria-label="打开下载目录" title="打开下载目录">
+          <svg><use href="#i-folder"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="view" id="view-search" aria-labelledby="searchTitle">
+        <div class="hero">
+          <div class="hero-copy">
+            <h1 id="searchTitle">把想听的，<br>留在本地。</h1>
+            <p>多音源同时搜索，无损优先，无需登录。下完自动写标签、配歌词、归档。</p>
+          </div>
+          <aside class="source-board" aria-label="音源状态">
+            <div class="board-head">
+              <span>音源状态</span>
+              <span class="mono" id="sourceSummary">待命</span>
+            </div>
+            <ul class="board-list" id="sourceBoard"></ul>
+          </aside>
+        </div>
+
+        <form class="search-panel" id="searchForm" role="search">
+          <div class="search-field">
+            <svg class="search-ico" aria-hidden="true"><use href="#i-search"/></svg>
+            <input id="searchInput" name="q" type="search" placeholder="搜歌名、歌手、专辑…" autocomplete="off" spellcheck="false" aria-label="搜索关键词">
+            <kbd>/</kbd>
+          </div>
+          <div class="search-controls">
+            <label class="select-wrap">
+              <span class="sr-only">下载音质</span>
+              <select id="qualitySelect">
+                <option value="lossless">无损优先</option>
+                <option value="best">最高音质</option>
+                <option value="standard">标准音质</option>
+              </select>
+            </label>
+            <button class="btn btn-primary" id="searchBtn" type="submit">搜索</button>
+          </div>
+        </form>
+
+        <div class="filter-row">
+          <div class="source-filter" id="sourceFilter"></div>
+          <button class="text-btn" id="playlistBtn" type="button">
+            <svg><use href="#i-list"/></svg>导入歌单
+          </button>
+        </div>
+
+        <div class="search-meta" id="searchMeta" aria-live="polite"></div>
+
+        <div class="results is-empty" id="results">
+          <div class="blank-state" id="blankState">
+            <div class="blank-art" aria-hidden="true">
+              <span style="--h:34%"></span><span style="--h:62%"></span><span style="--h:48%"></span><span style="--h:86%"></span><span style="--h:54%"></span><span style="--h:72%"></span><span style="--h:38%"></span><span style="--h:64%"></span><span style="--h:46%"></span><span style="--h:78%"></span><span style="--h:52%"></span><span style="--h:68%"></span>
+            </div>
+            <h2>从一首歌开始</h2>
+            <p>试试这些：</p>
+            <div class="suggestions" id="suggestions">
+              <button type="button" data-q="晴天 周杰伦">晴天 · 周杰伦</button>
+              <button type="button" data-q="五月天 温柔">温柔 · 五月天</button>
+              <button type="button" data-q="久石让 summer">Summer · 久石让</button>
+              <button type="button" data-q="lofi">Lofi</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-favorites" aria-labelledby="favoritesTitle" hidden>
+        <header class="page-head">
+          <div>
+            <h1 id="favoritesTitle">我的收藏</h1>
+            <p id="favoritesStats" class="page-sub">还没有收藏的歌曲。</p>
+          </div>
+          <div class="page-actions">
+            <div class="compact-search">
+              <svg><use href="#i-search"/></svg>
+              <input id="favoritesFilter" type="search" placeholder="筛选收藏" aria-label="筛选收藏">
+            </div>
+            <button class="btn btn-ghost" id="downloadAllFavoritesBtn" type="button">
+              <svg><use href="#i-download"/></svg>全部下载
+            </button>
+            <button class="btn btn-primary" id="playAllFavoritesBtn" type="button">
+              <svg><use href="#i-play"/></svg>播放全部
+            </button>
+          </div>
+        </header>
+        <div class="library-list" id="favoritesList"></div>
+      </section>
+
+      <section class="view" id="view-playlists" aria-labelledby="playlistsTitle" hidden>
+        <header class="page-head">
+          <div>
+            <h1 id="playlistsTitle">播放列表</h1>
+            <p id="playlistsStats" class="page-sub">创建本地歌单，跨音源自由编排。</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-ghost" id="importToPlaylistBtn" type="button">
+              <svg><use href="#i-list"/></svg>导入外部歌单
+            </button>
+            <button class="btn btn-primary" id="createPlaylistBtn" type="button">
+              <svg><use href="#i-plus"/></svg>新建播放列表
+            </button>
+          </div>
+        </header>
+        <div class="playlists-shell">
+          <aside class="playlists-sidebar" id="playlistsSidebar" aria-label="播放列表目录"></aside>
+          <div class="playlist-detail" id="playlistDetail"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-library" aria-labelledby="libraryTitle" hidden>
+        <header class="page-head">
+          <div>
+            <h1 id="libraryTitle">曲库</h1>
+            <p id="libraryStats" class="page-sub">还没有下载记录。</p>
+          </div>
+          <div class="page-actions">
+            <div class="compact-search">
+              <svg><use href="#i-search"/></svg>
+              <input id="libraryFilter" type="search" placeholder="筛选曲库" aria-label="筛选曲库">
+            </div>
+            <button class="btn btn-ghost" id="libraryFolderBtn" type="button">
+              <svg><use href="#i-folder"/></svg>打开目录
+            </button>
+          </div>
+        </header>
+        <div class="library-list" id="libraryList"></div>
+      </section>
+
+      <section class="view" id="view-settings" aria-labelledby="settingsTitle" hidden>
+        <header class="page-head">
+          <div>
+            <h1 id="settingsTitle">设置</h1>
+            <p class="page-sub">下载位置、并发数、无损通道与个性化外观、播放偏好。</p>
+          </div>
+        </header>
+        <div class="settings-grid">
+          <form class="settings-card" id="settingsForm">
+            <h2>下载</h2>
+            <label class="field">
+              <span>保存目录</span>
+              <div class="inline-field">
+                <input id="saveDir" type="text" autocomplete="off" spellcheck="false">
+                <button class="btn btn-ghost" id="openFolderBtn" type="button">打开</button>
+              </div>
+              <small>新下载的文件会放到这里；已有记录不受影响。</small>
+            </label>
+            <label class="field">
+              <span>同时下载</span>
+              <select id="concurrency">
+                <option value="1">1 首</option>
+                <option value="2">2 首</option>
+                <option value="3">3 首</option>
+                <option value="4">4 首</option>
+              </select>
+              <small>修改后需要重启服务生效。</small>
+            </label>
+            <label class="field">
+              <span>默认音质</span>
+              <select id="defaultQuality">
+                <option value="lossless">无损优先</option>
+                <option value="best">最高音质</option>
+                <option value="standard">标准音质</option>
+              </select>
+            </label>
+            <label class="switch-field">
+              <span>
+                <strong>公开无损镜像</strong>
+                <small>通过公开聚合接口获取网易云 FLAC；关闭后只走官方公开接口（最高 320K）。</small>
+              </span>
+              <input type="checkbox" id="mirrorToggle" class="switch">
+            </label>
+            <h2 class="settings-subhead">外观</h2>
+            <div class="field">
+              <span class="glass-opacity-head">
+                <span>界面透明度</span>
+                <output id="glassOpacityValue" for="glassOpacity">42%</output>
+              </span>
+              <input id="glassOpacity" class="opacity-range" type="range" min="5" max="75" step="1" value="42" aria-label="界面透明度">
+              <div class="glass-opacity-scale">
+                <span>更实</span>
+                <button class="text-btn" id="glassOpacityReset" type="button">恢复默认</button>
+                <span>更透</span>
+              </div>
+              <small>液态玻璃面板的通透程度，拖动实时生效，文字保持清晰。双击滑杆也可恢复默认。</small>
+            </div>
+            <div class="field">
+              <span>主题色</span>
+              <div class="theme-dots" id="themeDots" role="group" aria-label="主题色">
+                <button type="button" class="theme-dot" data-theme="rose" style="--dot:#fa2d48" aria-label="玫红" title="玫红"></button>
+                <button type="button" class="theme-dot" data-theme="blue" style="--dot:#0a84ff" aria-label="蓝色" title="蓝色"></button>
+                <button type="button" class="theme-dot" data-theme="purple" style="--dot:#bf5af2" aria-label="紫色" title="紫色"></button>
+                <button type="button" class="theme-dot" data-theme="green" style="--dot:#30d158" aria-label="绿色" title="绿色"></button>
+                <button type="button" class="theme-dot" data-theme="orange" style="--dot:#ff9f0a" aria-label="橙色" title="橙色"></button>
+                <button type="button" class="theme-dot" data-theme="teal" style="--dot:#00c7be" aria-label="青色" title="青色"></button>
+              </div>
+              <small>全站强调色：按钮、选中态、当前播放、爱心都会跟着变。</small>
+            </div>
+            <div class="field">
+              <span>背景氛围光</span>
+              <div class="seg" data-pref="ambient" role="group" aria-label="背景氛围光">
+                <button type="button" data-value="off">关</button>
+                <button type="button" data-value="soft">柔和</button>
+                <button type="button" data-value="rich">浓郁</button>
+              </div>
+              <small>背景流动光斑与封面氛围光的强度；关掉后是纯净深色底。</small>
+            </div>
+            <div class="field">
+              <span>列表密度</span>
+              <div class="seg" data-pref="density" role="group" aria-label="列表密度">
+                <button type="button" data-value="comfortable">舒适</button>
+                <button type="button" data-value="compact">紧凑</button>
+              </div>
+              <small>紧凑模式一屏能看到更多歌曲。</small>
+            </div>
+            <div class="field">
+              <span>封面圆角</span>
+              <div class="seg" data-pref="coverRadius" role="group" aria-label="封面圆角">
+                <button type="button" data-value="square">直角</button>
+                <button type="button" data-value="small">小圆角</button>
+                <button type="button" data-value="large">大圆角</button>
+                <button type="button" data-value="round">圆形</button>
+              </div>
+            </div>
+
+            <h2 class="settings-subhead">播放</h2>
+            <div class="field">
+              <span>播放速度</span>
+              <div class="seg" data-pref="speed" role="group" aria-label="播放速度">
+                <button type="button" data-value="0.5">0.5×</button>
+                <button type="button" data-value="0.75">0.75×</button>
+                <button type="button" data-value="1">1.0×</button>
+                <button type="button" data-value="1.25">1.25×</button>
+                <button type="button" data-value="1.5">1.5×</button>
+                <button type="button" data-value="2">2.0×</button>
+              </div>
+              <small>播放器条上也有倍速按钮，点一下切换一档。</small>
+            </div>
+            <div class="field">
+              <span class="glass-opacity-head">
+                <span>音量</span>
+                <output id="volumeValue" for="volumeRange">100%</output>
+              </span>
+              <input id="volumeRange" class="opacity-range" type="range" min="0" max="100" step="1" value="100" aria-label="音量">
+              <small>记住上次音量，下次打开还是这个音量。</small>
+            </div>
+            <label class="field">
+              <span>睡眠定时</span>
+              <select id="sleepTimer">
+                <option value="off">关</option>
+                <option value="15">15 分钟后停止</option>
+                <option value="30">30 分钟后停止</option>
+                <option value="45">45 分钟后停止</option>
+                <option value="60">60 分钟后停止</option>
+                <option value="track">播完当前歌曲后停止</option>
+              </select>
+              <small id="sleepStatus">未开启。定时只对本次打开有效，刷新后自动关闭。</small>
+            </label>
+            <label class="field">
+              <span>启动时打开</span>
+              <select id="startupView">
+                <option value="search">搜索</option>
+                <option value="library">曲库</option>
+                <option value="favorites">我的收藏</option>
+                <option value="playlists">播放列表</option>
+              </select>
+              <small>刷新或重新打开时默认进入哪个页面。</small>
+            </label>
+
+            <h2 class="settings-subhead">歌词</h2>
+            <div class="field">
+              <span>歌词字号</span>
+              <div class="seg" data-pref="lyricsSize" role="group" aria-label="歌词字号">
+                <button type="button" data-value="small">小</button>
+                <button type="button" data-value="medium">中</button>
+                <button type="button" data-value="large">大</button>
+              </div>
+            </div>
+            <label class="switch-field">
+              <span>
+                <strong>歌词颜色跟随主题色</strong>
+                <small>开启后顶部歌词条文字使用当前主题色。</small>
+              </span>
+              <input type="checkbox" id="lyricsAccentToggle" class="switch">
+            </label>
+
+            <h2 class="settings-subhead">通用</h2>
+            <div class="field">
+              <span>个性化设置</span>
+              <div>
+                <button class="btn btn-ghost" id="resetPrefsBtn" type="button">恢复默认设置</button>
+              </div>
+              <small>重置透明度、主题色、氛围光、密度、圆角、倍速、音量、歌词等个性化选项；不影响收藏、播放列表和下载记录。</small>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">保存设置</button>
+              <span class="mono" id="versionText"></span>
+            </div>
+          </form>
+
+          <aside class="settings-aside">
+            <h2>音源与边界</h2>
+            <p>只访问各平台公开可访问的接口，不登录、不携带账号 Cookie、不破解 DRM、不绕过付费墙。没有公开音源的曲目会明确失败。</p>
+            <ul class="source-notes" id="sourceNotes"></ul>
+            <p class="fine">本项目仅供个人学习与研究。音乐版权归各权利方所有，请支持正版。</p>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>MusicDock · 本地优先的音乐工作站</span>
+      <span class="fine">仅聚合公开接口，请支持正版音乐</span>
+    </footer>
+  </div>
+
+  <div class="selection-bar" id="selectionBar" hidden>
+    <span><strong id="selectionCount">0</strong> 首已选</span>
+    <div class="selection-actions">
+      <button class="text-btn" id="clearSelection" type="button">清除</button>
+      <button class="btn btn-ghost" id="playlistSelected" type="button">
+        <svg><use href="#i-plus"/></svg>加入列表
+      </button>
+      <button class="btn btn-primary" id="downloadSelected" type="button">
+        <svg><use href="#i-download"/></svg>下载所选
+      </button>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay" hidden></div>
+
+  <aside class="drawer" id="queueDrawer" aria-label="下载队列" aria-hidden="true">
+    <header class="drawer-head">
+      <div>
+        <h2>下载队列</h2>
+        <p id="queueSummary">还没有任务</p>
+      </div>
+      <button class="icon-btn" id="closeQueue" type="button" aria-label="关闭队列"><svg><use href="#i-close"/></svg></button>
+    </header>
+    <div class="drawer-body">
+      <div class="queue-section">
+        <h3>进行中</h3>
+        <div id="queueActive" class="queue-list"></div>
+      </div>
+      <div class="queue-section">
+        <h3>最近完成</h3>
+        <div id="queueRecent" class="queue-list"></div>
+      </div>
+    </div>
+    <footer class="drawer-foot">
+      <button class="text-btn" id="queueFolderBtn" type="button"><svg><use href="#i-folder"/></svg>打开下载目录</button>
+    </footer>
+  </aside>
+
+
+  <aside class="drawer playback-drawer" id="playbackDrawer" aria-label="播放队列" aria-hidden="true">
+    <header class="drawer-head playback-head">
+      <div>
+        <h2>播放队列</h2>
+        <p id="playbackSummary">共 0 首</p>
+      </div>
+      <div class="playback-head-actions">
+        <button class="icon-btn" id="playbackModeBtn" type="button" aria-label="播放模式" title="顺序播放"><svg><use href="#i-sequence"/></svg></button>
+        <button class="icon-btn" id="playbackClearBtn" type="button" aria-label="清空播放队列" title="清空队列"><svg><use href="#i-trash"/></svg></button>
+        <button class="icon-btn" id="closePlaybackQueue" type="button" aria-label="关闭播放队列"><svg><use href="#i-close"/></svg></button>
+      </div>
+    </header>
+    <div class="drawer-body playback-body">
+      <div id="playbackList" class="playback-list"></div>
+    </div>
+  </aside>
+
+  <div class="modal-layer" id="modalLayer" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <header class="modal-head">
+        <h2 id="modalTitle">标题</h2>
+        <button class="icon-btn" id="modalClose" type="button" aria-label="关闭"><svg><use href="#i-close"/></svg></button>
+      </header>
+      <div class="modal-body" id="modalBody"></div>
+      <footer class="modal-foot" id="modalFoot"></footer>
+    </div>
+  </div>
+
+  <div class="lyrics-float" id="lyricsFloat" hidden title="按住可拖动">
+    <span class="lyrics-grip" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="lyrics-text" id="lyricsText">歌词</span>
+  </div>
+
+  <div class="player" id="player" hidden>
+    <img class="player-cover" id="playerCover" alt="">
+    <div class="player-meta">
+      <strong>
+        <span class="eq" id="playerEq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span id="playerTitle">未在播放</span>
+      </strong>
+      <span id="playerArtist"></span>
+    </div>
+    <div class="player-controls">
+      <button class="icon-btn player-step" id="playerPrev" type="button" aria-label="上一首" title="上一首"><svg><use href="#i-prev"/></svg></button>
+      <button class="player-play" id="playerToggle" type="button" aria-label="播放/暂停"><svg><use href="#i-play"/></svg></button>
+      <button class="icon-btn player-step" id="playerNext" type="button" aria-label="下一首" title="下一首"><svg><use href="#i-next"/></svg></button>
+    </div>
+    <div class="player-progress">
+      <span class="mono" id="playerNow">0:00</span>
+      <input type="range" id="playerSeek" min="0" max="1000" value="0" aria-label="播放进度">
+      <span class="mono" id="playerTotal">0:00</span>
+    </div>
+    <span class="player-badge" id="playerBadge">试听</span>
+    <button class="player-speed" id="playerSpeed" type="button" aria-label="播放速度" title="播放速度">1×</button>
+    <button class="icon-btn" id="playerFav" type="button" aria-label="收藏当前曲目" title="收藏"><svg><use href="#i-heart"/></svg></button>
+    <button class="icon-btn" id="playerAddPlaylist" type="button" aria-label="加入播放列表" title="加入播放列表"><svg><use href="#i-plus"/></svg></button>
+    <button class="icon-btn" id="playerLyrics" type="button" aria-label="显示歌词" title="歌词"><svg><use href="#i-list"/></svg></button>
+    <button class="icon-btn" id="playerMode" type="button" aria-label="播放模式" title="顺序播放"><svg><use href="#i-sequence"/></svg></button>
+    <button class="icon-btn" id="playerQueue" type="button" aria-label="播放队列" title="播放队列"><svg><use href="#i-playqueue"/></svg></button>
+    <button class="icon-btn" id="playerClose" type="button" aria-label="关闭播放器"><svg><use href="#i-close"/></svg></button>
+    <audio id="audio" preload="metadata"></audio>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
