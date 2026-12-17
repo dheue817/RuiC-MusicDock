@@ -1,17 +1,48 @@
 <p align="center">
-  <img src="assets/logo.svg" width="112" height="112" alt="RuiC-MusicDock logo">
+  <img src="assets/banner.svg" alt="RuiC-MusicDock 二创版液态玻璃界面示意" width="100%">
 </p>
 
 <h1 align="center">RuiC-MusicDock（二创版）</h1>
 
 <p align="center">
+  <b>一个搜索框，九个音源一起找歌；播不了的自动换源，喜欢的收进自己的曲库。</b><br>
   本地优先的多音源音乐搜索、试听、收藏与下载工作台<br>
   九个公开音源 · 默认八个一起搜 · 无损优先 · 封面歌词自动归档
+</p>
+
+<p align="center">
+  <a href="https://github.com/dheue817/RuiC-MusicDock/stargazers"><img src="https://img.shields.io/github/stars/dheue817/RuiC-MusicDock?style=social" alt="GitHub stars"></a>
+  <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License">
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+">
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey" alt="Windows, macOS, Linux">
+  <img src="https://img.shields.io/badge/tests-54%20passed-brightgreen" alt="54 tests passed">
 </p>
 
 > **关于本仓库**：本项目是基于开源作者 **HRuiCcc** 的 [RuiC-MusicDock](https://github.com/HRuiCcc/RuiC-MusicDock) 进行的二次开发，遵循原项目的 [MIT 协议](LICENSE)，原作者版权声明完整保留。感谢原作者的开源工作；原项目的介绍、截图与赞赏方式请见原仓库。
 
 音乐坞是一个跑在本机的 Web 应用：在浏览器里并发搜索九个公开音源，试听、批量下载，音频、封面和歌词一起落到自己的硬盘，曲库、收藏、播放列表和设置存在本地 SQLite。没有账号体系，没有云端同步，也没有把请求转发到任何自建服务器；macOS、Windows、Linux 都能跑。
+
+## ⚡ 30 秒跑起来
+
+环境要求：Python 3.11+。不需要 ffmpeg，也不需要 Node.js。
+
+```bash
+git clone https://github.com/dheue817/RuiC-MusicDock.git
+cd RuiC-MusicDock
+```
+
+Windows 双击或在终端执行 `scripts\setup.bat`，装好后再执行 `scripts\start.bat`；macOS / Linux 执行 `./scripts/setup.sh` 后再执行 `./scripts/start.sh`。然后打开 <http://127.0.0.1:8765> 就能搜歌。更详细的安装、自启与手动安装方式见下方[快速开始](#快速开始)。
+
+## ✨ 二创版和原版有什么不一样
+
+| 二创新增 | 解决什么问题 |
+| --- | --- |
+| 🫧 **液态玻璃 UI** | 整个界面半透明玻璃面 + 边缘高光，透明度可调，好看也耐看 |
+| ❤️ **收藏与播放列表** | 点爱心收藏、建自己的歌单，关机重启不丢失 |
+| 🎧 **酷狗式播放队列** | 右侧队列抽屉 + 顺序/列表循环/单曲循环/随机四种模式 |
+| 🔀 **跨音源补流** | 原音源没版权播不了时，自动去其他音源找同一首歌 |
+| ⏭️ **自动跳过坏歌** | 取不到流、加载卡死时自动下一首，不会卡在原地 |
+| 🎨 **个性化设置** | 主题色、氛围光、倍速、睡眠定时、歌词字号等都能调 |
 
 ## 本二创新增功能（2026-12-16）
 
@@ -39,7 +70,7 @@
 
 ## 界面
 
-本仓库未包含截图文件（仅推送文本源码）；原版界面截图见[原仓库](https://github.com/HRuiCcc/RuiC-MusicDock)。二创版界面为液态玻璃风格，运行后打开首页即可查看。
+顶部横幅是二创版液态玻璃界面的示意图；真实运行截图正在补充中。原版界面截图见[原仓库](https://github.com/HRuiCcc/RuiC-MusicDock)。把项目跑起来打开首页，就能看到完整的液态玻璃效果，设置里还能调节界面透明度（5%–75%，默认 42%）。
 
 ## 支持音源
 
@@ -306,3 +337,10 @@ pytest -q
 ## 许可
 
 [MIT](LICENSE)，与原项目一致，原作者版权声明见 LICENSE 文件。音乐版权归各权利方所有；本项目只聚合公开可访问的接口，不存储、不分发任何音频内容。
+
+---
+
+<p align="center">
+  如果这个二创版对你有帮助，欢迎点一个 ⭐ <b>Star</b> 支持一下，也欢迎提 Issue 反馈问题和想法。<br>
+  每一个 Star 都会让更多人看到它，也会让我更有动力继续更新。
+</p>
