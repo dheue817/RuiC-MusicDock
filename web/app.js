@@ -212,16 +212,17 @@ async function api(path, options = {}) {
 /* ---------- 界面透明度（液态玻璃） ---------- */
 
 const GLASS_OPACITY_KEY = "musicdock.glassOpacity";
-const GLASS_OPACITY_DEFAULT = 42;
+const GLASS_OPACITY_DEFAULT = 72;
 const GLASS_OPACITY_MIN = 5;
-const GLASS_OPACITY_MAX = 75;
+const GLASS_OPACITY_MAX = 95;
 
 function applyGlassOpacity(value) {
   const clamped = Math.min(
     GLASS_OPACITY_MAX,
     Math.max(GLASS_OPACITY_MIN, Number.isFinite(value) ? Math.round(value) : GLASS_OPACITY_DEFAULT),
   );
-  document.documentElement.style.setProperty("--glass-alpha", String((100 - clamped) / 100));
+  const glassAlpha = Math.max(0.03, Math.pow((100 - clamped) / 100, 1.6) * 0.92);
+  document.documentElement.style.setProperty("--glass-alpha", glassAlpha.toFixed(3));
   const slider = $("#glassOpacity");
   if (slider) {
     slider.value = String(clamped);
